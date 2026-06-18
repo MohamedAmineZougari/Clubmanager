@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Club Admin — ClubManager{% endblock %}
+{% block page_title %}Dashboard Administrateur{% endblock %}
+{% block content %}
+
+<div style="margin-bottom:1.5rem;">
+  <h2 style="font-family:var(--font-head);font-weight:800;font-size:1.4rem;">Dashboard Administrateur Club</h2>
+  <p style="color:var(--text3);font-size:.85rem;margin-top:.25rem;">
+    Vous gérez {% for c in clubs %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+  </p>
+</div>
+
+<!-- Stats -->
+<div class="grid-4" style="margin-bottom:1.5rem;">
+  <div class="stat-card green">
+    <div class="stat-icon green">👥</div>
+    <div class="stat-value">{{ approved_members|length }}</div>
+    <div class="stat-label">Membres actifs</div>
+  </div>
+  <div class="stat-card blue">
+    <div class="stat-icon blue">⚙️</div>
+    <div class="stat-value">{{ max_managers }}</div>
+    <div class="stat-label">Responsables max</div>
+  </div>
+  <div class="stat-card amber">
+    <div class="stat-icon amber">⏳</div>
+    <div class="stat-value">{{ pending_members|length }}</div>
+    <div class="stat-label">Adhésions en attente</div>
+  </div>
+  <div class="stat-card rose">
+    <div class="stat-icon rose">📅</div>
+    <div class="stat-value">{{ pending_events|length }}</div>
+    <div class="stat-label">Événements à valider</div>
+  </div>
+</div>
+
+<!-- Demandes adhésion -->
+<div class="card" style="margin-bottom:1.5rem;">
+  <div class="card-header">
+    <span class="card-title">⏳ Demandes d'adhésion</span>
+    {% if pending_members %}
+      <span class="badge badge-amber">{{ pending_members|length }} nouvelles</span>
+    {% endif %}
+  </div>
+  {% for m in pending_members %}
+  <div class="member-row">
+    <div class="member-av" style="background:linear-gradient(135deg,var(--accent),var(--purple));">{{ m.user.initials }}</div>
+    <div class="member-info">
+      <div class="member-name">{{ m.user.full_name }}</div>
+      <div class="member-email">
+        {{ m.user.email }} · {{ m.club.name }}
+        {% if m.proposed_by %} · via {{ m.proposed_by.full_name }}{% endif %}
+      </div>
+    </div>
+    <div class="member-actions">
+      <form method="post" action="{% url 'approve_membership' m.pk %}" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-success btn-sm">✓ Accepter</button>
+      </form>
+      <form method="post" action="{% url 'reject_membership' m.pk %}" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger btn-sm">✕ Refuser</button>
+      </form>
+    </div>
+  </div>
+  {% empty %}
+  <div class="empty-state">
+    <div class="empty-icon">✅</div>
+    <div class="empty-title">Aucune demande en attente</div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Promotions en attente -->
+{% if pending_promotions %}
+<div class="card" style="margin-bottom:1.5rem;">
+  <div class="card-header">
+    <span class="card-title">⬆️ Demandes de promotion Responsable</span>
+    <span class="badge badge-blue">{{ pending_promotions|length }}</span>
+  </div>
+  {% for m in pending_promotions %}
+  <div class="member-row">
+    <div class="member-av" style="background:linear-gradient(135deg,var(--accent),var(--purple));">{{ m.user.initials }}</div>
+    <div class="member-info">
+      <div class="member-name">{{ m.user.full_name }}</div>
+      <div class="member-email">{{ m.user.email }} · {{ m.club.name }}</div>
+    </div>
+    <div class="member-actions">
+      <form method="post" action="{% url 'approve_membership' m.pk %}" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-success btn-sm">⬆️ Promouvoir</button>
+      </form>
+      <form method="post" action="{% url 'reject_membership' m.pk %}" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger btn-sm">✕ Refuser</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Événements à valider -->
+<div class="card" style="margin-bottom:1.5rem;">
+  <div class="card-header">
+    <span class="card-title">📅 Événements à valider</span>
+    {% if pending_events %}
+      <span class="badge badge-rose">{{ pending_events|length }}</span>
+    {% endif %}
+  </div>
+  {% for ev in pending_events %}
+  <div class="event-row">
+    <div class="event-date-box">
+      <div class="event-day">{{ ev.start_date|date:"d" }}</div>
+      <div class="event-month">{{ ev.start_date|date:"M" }}</div>
+    </div>
+    <div class="event-info">
+      <div class="event-title">{{ ev.title }}</div>
+      <div class="event-sub">
+        <span>{{ ev.club.name }}</span>
+        {% if ev.location %}<span>📍 {{ ev.location }}</span>{% endif %}
+        <span>Proposé par {{ ev.proposed_by.full_name }}</span>
+      </div>
+    </div>
+    <div class="event-actions">
+      <form method="post" action="{% url 'approve_event' ev.pk %}" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-success btn-sm">✓ Approuver</button>
+      </form>
+      <form method="post" action="{% url 'reject_event' ev.pk %}" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger btn-sm">✕ Refuser</button>
+      </form>
+    </div>
+  </div>
+  {% empty %}
+  <div class="empty-state">
+    <div class="empty-icon">📅</div>
+    <div class="empty-title">Aucun événement en attente</div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Membres actifs -->
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">👥 Membres de mes clubs</span>
+    {% for club in clubs %}
+    <a href="{% url 'propose_member' club.pk %}" class="btn btn-sm btn-primary" style="margin-left:.5rem;">
+      ➕ Proposer pour {{ club.name }}
+    </a>
+    {% endfor %}
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Membre</th>
+          <th>Rôle</th>
+          <th>Club</th>
+          <th>Depuis</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in approved_members %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:.75rem;">
+              <div class="member-av" style="background:linear-gradient(135deg,var(--accent),var(--purple));width:32px;height:32px;font-size:11px;">
+                {{ m.user.initials }}
+              </div>
+              <div>
+                <div style="font-weight:500;">{{ m.user.full_name }}</div>
+                <div style="font-size:.75rem;color:var(--text3);">{{ m.user.email }}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span class="badge {% if m.club_role == 'manager' %}badge-blue{% elif m.club_role == 'club_admin' %}badge-rose{% else %}badge-gray{% endif %}">
+              {{ m.get_club_role_display }}
+            </span>
+          </td>
+          <td style="color:var(--text2);">{{ m.club.name }}</td>
+          <td style="color:var(--text3);font-size:.82rem;">{{ m.decided_at|date:"d/m/Y"|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="4" style="text-align:center;color:var(--text3);padding:2rem;">Aucun membre actif.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Admin — ClubManager{% endblock %}
+{% block page_title %}Dashboard Admin{% endblock %}
+{% block content %}
+<div style="margin-bottom:1.5rem;">
+  <h2 style="font-family:var(--font-head);font-weight:800;font-size:1.4rem;">Dashboard Admin</h2>
+  <p style="color:var(--text3);font-size:.85rem;margin-top:.25rem;">Vue d'ensemble de la plateforme</p>
+</div>
+
+<div class="grid-4" style="margin-bottom:1.5rem;">
+  <div class="stat-card blue"><div class="stat-icon blue">🏟️</div><div class="stat-value">{{ total_clubs }}</div><div class="stat-label">Clubs actifs</div></div>
+  <div class="stat-card green"><div class="stat-icon green">👥</div><div class="stat-value">{{ total_users }}</div><div class="stat-label">Membres total</div></div>
+  <div class="stat-card amber"><div class="stat-icon amber">✅</div><div class="stat-value">{{ total_members }}</div><div class="stat-label">Adhésions actives</div></div>
+  <div class="stat-card rose"><div class="stat-icon rose">⏳</div><div class="stat-value">{{ total_pending }}</div><div class="stat-label">En attente validation</div><div class="stat-delta delta-down">À traiter</div></div>
+</div>
+
+{% if pending_list %}
+<div class="card" style="margin-bottom:1.5rem;">
+  <div class="card-header">
+    <span class="card-title">⏳ Demandes en attente</span>
+    <span class="badge badge-amber">{{ pending_list|length }} nouvelles</span>
+  </div>
+  {% for m in pending_list %}
+  <div class="member-row">
+    <div class="member-av" style="background:linear-gradient(135deg,var(--accent),var(--purple));">{{ m.user.initials }}</div>
+    <div class="member-info">
+      <div class="member-name">{{ m.user.full_name }}</div>
+      <div class="member-email">{{ m.user.email }} · {{ m.club.name }}</div>
+    </div>
+    <div class="member-actions">
+      <form method="post" action="{% url 'approve_membership' m.pk %}" style="display:inline;">{% csrf_token %}
+        <button type="submit" class="btn btn-success btn-sm">✓ Accepter</button>
+      </form>
+      <form method="post" action="{% url 'reject_membership' m.pk %}" style="display:inline;">{% csrf_token %}
+        <button type="submit" class="btn btn-danger btn-sm">✕ Refuser</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Tableau clubs -->
+<div class="card" style="margin-top:1.5rem;">
+  <div class="card-header">
+    <span class="card-title">📊 Tableau de bord des clubs</span>
+    <a href="{% url 'club_create' %}" class="btn btn-sm btn-primary">➕ Nouveau club</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Club</th><th>Responsable</th><th>Catégorie</th>
+        <th>Membres</th><th>En attente</th><th>Événements</th><th>Statut</th><th>Actions</th>
+      </tr></thead>
+      <tbody>
+        {% for club in clubs %}
+        <tr onclick="location.href='{% url 'club_detail' club.pk %}'">
+          <td>
+            <div style="display:flex;align-items:center;gap:.75rem;">
+              <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,{{ club.color }});display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">{{ club.emoji }}</div>
+              <div>
+                <div style="font-weight:500;">{{ club.name }}</div>
+                <div style="font-size:.73rem;color:var(--text3);">{{ club.admin.full_name|default:"—" }}</div>
+              </div>
+            </div>
+          </td>
+          <td style="color:var(--text2);font-size:.85rem;">{{ club.admin.full_name|default:"—" }}</td>
+          <td><span class="badge badge-gray">{{ club.get_category_display }}</span></td>
+          <td><span class="badge badge-blue">{{ club.total_members }}</span></td>
+          <td>{% if club.total_pending %}<span class="badge badge-amber">{{ club.total_pending }}</span>{% else %}<span style="color:var(--text3);">—</span>{% endif %}</td>
+          <td style="color:var(--text2);">{{ club.total_events }}</td>
+          <td><span class="badge {% if club.is_active %}badge-green{% else %}badge-gray{% endif %}">{% if club.is_active %}Actif{% else %}Inactif{% endif %}</span></td>
+          <td onclick="event.stopPropagation()">
+            <div style="display:flex;gap:.35rem;">
+              <a href="{% url 'club_edit' club.pk %}" class="btn btn-sm btn-outline btn-icon" title="Modifier">✏️</a>
+              <form method="post" action="{% url 'club_delete' club.pk %}" style="display:inline;" onsubmit="return confirm('Supprimer ce club ?')">
+                {% csrf_token %}<button type="submit" class="btn btn-sm btn-danger btn-icon" title="Supprimer">🗑️</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" style="text-align:center;color:var(--text3);padding:2rem;">Aucun club créé.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

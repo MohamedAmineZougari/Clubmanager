@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}{{ club.name }} — ClubManager{% endblock %}
+{% block page_title %}{{ club.name }}{% endblock %}
+{% block content %}
+
+<div style="height:180px;border-radius:var(--radius);overflow:hidden;margin-bottom:-50px;position:relative;">
+  <div style="height:100%;background:linear-gradient(135deg,{{ club.color }});display:flex;align-items:center;justify-content:center;font-size:5rem;opacity:.4;">{{ club.emoji }}</div>
+</div>
+<div style="padding:0 0 1.5rem;position:relative;">
+  <div style="display:flex;align-items:flex-end;gap:1rem;margin-bottom:1.5rem;">
+    <div style="width:80px;height:80px;border-radius:16px;background:linear-gradient(135deg,{{ club.color }});display:flex;align-items:center;justify-content:center;font-size:2rem;border:3px solid var(--bg);position:relative;top:-15px;flex-shrink:0;">{{ club.emoji }}</div>
+    <div style="flex:1;padding-bottom:.5rem;">
+      <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;">
+        <h2 style="font-family:var(--font-head);font-weight:800;font-size:1.4rem;">{{ club.name }}</h2>
+        <span class="badge {% if club.is_active %}badge-green{% else %}badge-gray{% endif %}">{% if club.is_active %}✓ Actif{% else %}Inactif{% endif %}</span>
+        <span class="badge badge-gray">{{ club.get_category_display }}</span>
+      </div>
+      <p style="color:var(--text3);font-size:.82rem;margin-top:.25rem;">
+        Responsable : <span style="color:var(--text2);">{{ club.admin.full_name|default:"—" }}</span>
+        · Créé le {{ club.created_at|date:"d/m/Y" }}
+      </p>
+    </div>
+    <div style="display:flex;gap:.5rem;padding-bottom:.5rem;">
+      {% if user.is_system_admin %}
+        <a href="{% url 'club_edit' club.pk %}" class="btn btn-outline btn-sm">✏️ Modifier</a>
+      {% endif %}
+      {% if can_join %}
+        <form method="post" action="{% url 'join_club' club.pk %}" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary btn-sm">➕ Rejoindre</button>
+        </form>
+      {% elif has_pending %}
+        <span class="badge badge-amber">⏳ Demande en cours</span>
+      {% elif user_membership %}
+        <span class="badge badge-green">✓ Membre</span>
+        {% if user_membership.club_role == 'member' %}
+        <form method="post" action="{% url 'request_promotion' club.pk %}" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline btn-sm">⬆️ Devenir Responsable</button>
+        </form>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="grid-2" style="gap:1.5rem;">
+    <div>
+      <div class="card" style="margin-bottom:1.25rem;">
+        <div class="card-body">
+          <div class="section-title"><span class="icon">📋</span> À propos</div>
+          <p style="color:var(--text2);font-size:.9rem;line-height:1.7;">{{ club.description|default:"Aucune description." }}</p>
+          <div class="divider"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+            <div><div style="font-size:.72rem;color:var(--text3);margin-bottom:.25rem;">Membres actifs</div><div style="font-family:var(--font-head);font-weight:700;font-size:1.2rem;">{{ club.active_members_count }}</div></div>
+            <div><div style="font-size:.72rem;color:var(--text3);margin-bottom:.25rem;">Événements</div><div style="font-family:var(--font-head);font-weight:700;font-size:1.2rem;">{{ club.events_count }}</div></div>
+            <div><div style="font-size:.72rem;color:var(--text3);margin-bottom:.25rem;">Créé le</div><div style="font-size:.9rem;font-weight:500;">{{ club.created_at|date:"d M Y" }}</div></div>
+            <div><div style="font-size:.72rem;color:var(--text3);margin-bottom:.25rem;">Catégorie</div><div style="font-size:.9rem;font-weight:500;">{{ club.get_category_display }}</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">👥 Membres ({{ club.active_members_count }})</span>
+          {% if user.is_system_admin or user.is_club_admin %}<a href="{% url 'members_list' %}" class="btn btn-sm btn-outline">Gérer</a>{% endif %}
+        </div>
+        {% for m in members %}
+        <div class="member-row">
+          <div class="member-av" style="background:linear-gradient(135deg,var(--accent),var(--purple));">{{ m.user.initials }}</div>
+          <div class="member-info">
+            <div class="member-name">{{ m.user.full_name }}</div>
+            <div class="member-email">{{ m.get_club_role_display }}</div>
+          </div>
+          <span class="badge badge-green">Actif</span>
+        </div>
+        {% empty %}
+        <div class="empty-state"><div class="empty-icon">👥</div><div class="empty-title">Aucun membre</div></div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div>
+      {% if can_join %}
+      <div class="card" style="margin-bottom:1.25rem;">
+        <div class="card-body" style="text-align:center;">
+          <div style="font-size:2.5rem;margin-bottom:.75rem;">{{ club.emoji }}</div>
+          <div style="font-family:var(--font-head);font-weight:700;margin-bottom:.5rem;">Rejoindre ce club</div>
+          <div style="font-size:.82rem;color:var(--text3);margin-bottom:1.25rem;">{{ club.active_members_count }} membres actifs vous attendent</div>
+          <form method="post" action="{% url 'join_club' club.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">➕ Faire une demande</button>
+          </form>
+        </div>
+      </div>
+      {% endif %}
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📅 Événements</span>
+          {% if user.is_manager or user.is_club_admin %}
+          <a href="{% url 'propose_event' club.pk %}" class="btn btn-sm btn-primary">➕ Proposer</a>
+          {% endif %}
+        </div>
+        {% for ev in events %}
+        <div class="event-row">
+          <div class="event-date-box">
+            <div class="event-day">{{ ev.start_date|date:"d" }}</div>
+            <div class="event-month">{{ ev.start_date|date:"M" }}</div>
+          </div>
+          <div class="event-info">
+            <div class="event-title">{{ ev.title }}</div>
+            <div class="event-sub">{% if ev.location %}<span>📍 {{ ev.location }}</span>{% endif %}</div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state"><div class="empty-icon">📅</div><div class="empty-title">Aucun événement</div></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

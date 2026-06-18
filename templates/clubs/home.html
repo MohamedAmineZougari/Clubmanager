@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Accueil — ClubManager{% endblock %}
+{% block page_title %}Accueil{% endblock %}
+{% block content %}
+
+<!-- Hero -->
+<div style="background:linear-gradient(135deg,rgba(59,130,246,.18) 0%,rgba(139,92,246,.12) 100%);border:1px solid rgba(59,130,246,.2);border-radius:var(--radius);padding:2.5rem;margin-bottom:2rem;position:relative;overflow:hidden;">
+  <div style="position:absolute;top:-60px;right:-60px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(59,130,246,.15),transparent);pointer-events:none;"></div>
+  <div style="position:relative;">
+    <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.75rem;">
+      <span class="badge badge-blue">✨ Bienvenue, {{ user.first_name }}</span>
+    </div>
+    <h1 style="font-family:var(--font-head);font-weight:800;font-size:2rem;line-height:1.2;margin-bottom:.75rem;">
+      Plateforme de gestion<br>de clubs
+    </h1>
+    <p style="color:var(--text2);max-width:480px;margin-bottom:1.5rem;">
+      Gérez vos clubs, organisez des événements et connectez vos membres en un seul endroit.
+    </p>
+    <div style="display:flex;gap:.75rem;flex-wrap:wrap;">
+      <a href="{% url 'clubs_list' %}" class="btn btn-primary">🏟️ Explorer les clubs</a>
+      <a href="{% url 'events_list' %}" class="btn btn-outline">📅 Voir les événements</a>
+    </div>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="grid-5" style="margin-bottom:2rem;">
+  <div class="stat-card blue">
+    <div class="stat-icon blue">🏟️</div>
+    <div class="stat-value">{{ total_clubs }}</div>
+    <div class="stat-label">Clubs actifs</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-icon green">👥</div>
+    <div class="stat-value">{{ total_users }}</div>
+    <div class="stat-label">Membres inscrits</div>
+  </div>
+  <div class="stat-card amber">
+    <div class="stat-icon amber">📅</div>
+    <div class="stat-value">{{ total_events }}</div>
+    <div class="stat-label">Événements</div>
+  </div>
+  <div class="stat-card rose">
+    <div class="stat-icon rose">⏳</div>
+    <div class="stat-value">{{ total_pending }}</div>
+    <div class="stat-label">En attente</div>
+    <div class="stat-delta delta-down">↓ À valider</div>
+  </div>
+  <div class="stat-card purple">
+    <div class="stat-icon purple">📝</div>
+    <div class="stat-value">{{ total_users }}</div>
+    <div class="stat-label">Inscriptions</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- Clubs populaires -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">🏟️ Clubs populaires</span>
+      <a href="{% url 'clubs_list' %}" class="btn btn-sm btn-outline">Voir tout</a>
+    </div>
+    {% for club in clubs %}
+    <a href="{% url 'club_detail' club.pk %}" class="event-row" style="text-decoration:none;">
+      <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,{{ club.color }});display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">{{ club.emoji }}</div>
+      <div class="event-info">
+        <div class="event-title">{{ club.name }}</div>
+        <div class="event-sub"><span>👥 {{ club.active_members_count }} membres</span><span class="dot">{{ club.get_category_display }}</span></div>
+      </div>
+      <span class="badge {% if club.is_active %}badge-green{% else %}badge-gray{% endif %}">{% if club.is_active %}Actif{% else %}Inactif{% endif %}</span>
+    </a>
+    {% empty %}
+    <div class="empty-state"><div class="empty-icon">🏟️</div><div class="empty-title">Aucun club</div></div>
+    {% endfor %}
+  </div>
+
+  <!-- Événements -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">📅 Prochains événements</span>
+      <a href="{% url 'events_list' %}" class="btn btn-sm btn-outline">Voir tout</a>
+    </div>
+    {% for ev in events %}
+    <div class="event-row">
+      <div class="event-date-box">
+        <div class="event-day">{{ ev.start_date|date:"d" }}</div>
+        <div class="event-month">{{ ev.start_date|date:"M" }}</div>
+      </div>
+      <div class="event-info">
+        <div class="event-title">{{ ev.title }}</div>
+        <div class="event-sub">
+          {% if ev.location %}<span>📍 {{ ev.location }}</span>{% endif %}
+          <span>🕐 {{ ev.start_date|date:"H:i" }}</span>
+        </div>
+      </div>
+      <div class="event-actions">
+        <span class="badge badge-blue">{{ ev.club.emoji }}</span>
+      </div>
+    </div>
+    {% empty %}
+    <div class="empty-state"><div class="empty-icon">📅</div><div class="empty-title">Aucun événement</div></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

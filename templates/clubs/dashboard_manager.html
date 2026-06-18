@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Responsable — ClubManager{% endblock %}
+{% block page_title %}Mon espace Responsable{% endblock %}
+{% block content %}
+<div style="margin-bottom:1.5rem;">
+  <h2 style="font-family:var(--font-head);font-weight:800;font-size:1.4rem;">⚙️ Espace Responsable</h2>
+  <p style="color:var(--text3);font-size:.85rem;margin-top:.25rem;">Gérez vos clubs et proposez des nouveautés</p>
+</div>
+
+{% for club in managed_clubs %}
+<div class="card" style="margin-bottom:1.25rem;">
+  <div class="card-header">
+    <span class="card-title">{{ club.emoji }} {{ club.name }}</span>
+    <div style="display:flex;gap:.5rem;">
+      <a href="{% url 'propose_member' club.pk %}" class="btn btn-sm btn-outline">➕ Proposer un membre</a>
+      <a href="{% url 'propose_event' club.pk %}"  class="btn btn-sm btn-primary">📅 Proposer un événement</a>
+    </div>
+  </div>
+  <div class="card-body">
+    <div style="display:flex;gap:2rem;">
+      <div><div style="font-size:.72rem;color:var(--text3);">Membres</div><div style="font-family:var(--font-head);font-weight:700;">{{ club.active_members_count }}</div></div>
+      <div><div style="font-size:.72rem;color:var(--text3);">Événements approuvés</div><div style="font-family:var(--font-head);font-weight:700;">{{ club.events_count }}</div></div>
+    </div>
+  </div>
+</div>
+{% empty %}
+<div class="empty-state"><div class="empty-icon">⚙️</div><div class="empty-title">Vous n'êtes responsable d'aucun club</div></div>
+{% endfor %}
+
+{% if my_proposed_events %}
+<div class="card" style="margin-top:1.5rem;">
+  <div class="card-header"><span class="card-title">📅 Mes événements proposés (en attente)</span></div>
+  {% for ev in my_proposed_events %}
+  <div class="event-row">
+    <div class="event-date-box"><div class="event-day">{{ ev.start_date|date:"d" }}</div><div class="event-month">{{ ev.start_date|date:"M" }}</div></div>
+    <div class="event-info"><div class="event-title">{{ ev.title }}</div><div class="event-sub"><span>{{ ev.club.name }}</span></div></div>
+    <span class="badge badge-amber">⏳ En attente</span>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if my_proposed_members %}
+<div class="card" style="margin-top:1.5rem;">
+  <div class="card-header"><span class="card-title">👥 Membres que j'ai proposés (en attente)</span></div>
+  {% for m in my_proposed_members %}
+  <div class="member-row">
+    <div class="member-av" style="background:linear-gradient(135deg,var(--accent),var(--purple));">{{ m.user.initials }}</div>
+    <div class="member-info"><div class="member-name">{{ m.user.full_name }}</div><div class="member-email">{{ m.club.name }}</div></div>
+    <span class="badge badge-amber">⏳ En attente</span>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

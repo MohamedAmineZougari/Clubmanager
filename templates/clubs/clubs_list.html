@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Clubs — ClubManager{% endblock %}
+{% block page_title %}Clubs{% endblock %}
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+  <div>
+    <h2 style="font-family:var(--font-head);font-weight:800;font-size:1.4rem;">Tous les clubs</h2>
+    <p style="color:var(--text3);font-size:.85rem;margin-top:.25rem;">{{ clubs|length }} clubs sur la plateforme</p>
+  </div>
+  {% if user.is_system_admin %}
+  <a href="{% url 'club_create' %}" class="btn btn-primary">➕ Créer un club</a>
+  {% endif %}
+</div>
+
+<div style="display:flex;gap:.75rem;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;">
+  <div class="tabs">
+    <a href="?cat=all" class="tab {% if current_cat == 'all' %}active{% endif %}">Tous</a>
+    <a href="?cat=sport" class="tab {% if current_cat == 'sport' %}active{% endif %}">Sport</a>
+    <a href="?cat=culture" class="tab {% if current_cat == 'culture' %}active{% endif %}">Culture</a>
+    <a href="?cat=tech" class="tab {% if current_cat == 'tech' %}active{% endif %}">Tech</a>
+  </div>
+  <form method="get" style="flex:1;max-width:260px;">
+    {% if current_cat %}<input type="hidden" name="cat" value="{{ current_cat }}">{% endif %}
+    <input type="text" name="q" placeholder="🔍 Filtrer par nom…" value="{{ q }}" style="font-size:.83rem;">
+  </form>
+</div>
+
+<div class="grid-3">
+  {% for club in clubs %}
+  <div class="club-card" onclick="location.href='{% url 'club_detail' club.pk %}'">
+    <div class="club-card-banner" style="background:linear-gradient(135deg,{{ club.color }});">
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3rem;opacity:.3;">{{ club.emoji }}</div>
+      <span class="badge {% if club.is_active %}badge-green{% else %}badge-gray{% endif %}" style="position:relative;z-index:1;">
+        {% if club.is_active %}✓ Actif{% else %}Inactif{% endif %}
+      </span>
+    </div>
+    <div class="club-card-body">
+      <div class="club-name">{{ club.emoji }} {{ club.name }}</div>
+      <div class="club-desc">{{ club.description|truncatechars:90 }}</div>
+      <div class="club-meta">
+        <div class="club-members">
+          <span>👥 {{ club.active_members_count }} membres</span>
+        </div>
+        <span class="badge badge-gray">{{ club.get_category_display }}</span>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="empty-state" style="grid-column:1/-1;">
+    <div class="empty-icon">🏟️</div>
+    <div class="empty-title">Aucun club trouvé</div>
+    <div class="empty-desc">Essayez d'autres filtres</div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

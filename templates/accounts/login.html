@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connexion — ClubManager</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+{% load static %}<link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+<div class="auth-bg">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-icon">🏆</div>
+      <span style="font-family:var(--font-head);font-weight:800;font-size:1.3rem;">ClubManager</span>
+    </div>
+    <div class="auth-title">Bon retour 👋</div>
+    <div class="auth-sub">Connectez-vous à votre espace</div>
+
+    {% if messages %}{% for m in messages %}<div style="background:rgba(244,63,94,.1);border:1px solid rgba(244,63,94,.3);border-radius:8px;padding:.75rem 1rem;margin-bottom:1rem;font-size:.85rem;color:var(--rose);">{{ m }}</div>{% endfor %}{% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" name="email" placeholder="votre@email.com" value="{{ form.email.value|default:'' }}" required>
+        {% if form.email.errors %}<div style="color:var(--rose);font-size:.78rem;margin-top:.25rem;">{{ form.email.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mot de passe</label>
+        <input type="password" name="password" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:.75rem;">
+        Se connecter
+      </button>
+    </form>
+    <div class="auth-divider">ou</div>
+    <a href="{% url 'register' %}" class="btn btn-outline" style="width:100%;justify-content:center;">
+      Créer un compte
+    </a>
+    <div class="auth-link" style="margin-top:1rem;">
+      Demo : <a href="{% url 'login' %}">connexion rapide →</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

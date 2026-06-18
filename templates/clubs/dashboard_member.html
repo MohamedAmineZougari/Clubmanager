@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Mon espace — ClubManager{% endblock %}
+{% block page_title %}Mon espace membre{% endblock %}
+{% block content %}
+<div style="margin-bottom:1.5rem;">
+  <h2 style="font-family:var(--font-head);font-weight:800;font-size:1.4rem;">Bonjour, {{ user.first_name }} 👋</h2>
+  <p style="color:var(--text3);font-size:.85rem;margin-top:.25rem;">{{ my_memberships|length }}/{{ max_clubs }} clubs rejoints</p>
+</div>
+
+{% if my_memberships %}
+<div class="card" style="margin-bottom:1.5rem;">
+  <div class="card-header"><span class="card-title">🏟️ Mes clubs</span></div>
+  <div class="card-body">
+    {% for m in my_memberships %}
+    <a href="{% url 'club_detail' m.club.pk %}" style="display:flex;align-items:center;gap:.875rem;padding:.75rem;background:var(--surface);border-radius:var(--radius-sm);margin-bottom:.6rem;text-decoration:none;">
+      <div style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,{{ m.club.color }});display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">{{ m.club.emoji }}</div>
+      <div style="flex:1;">
+        <div style="font-weight:500;font-size:.88rem;">{{ m.club.name }}</div>
+        <div style="font-size:.75rem;color:var(--text3);">{{ m.club.active_members_count }} membres · {{ m.club.get_category_display }}</div>
+      </div>
+      <span class="badge badge-green">Actif</span>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if pending_requests %}
+<div class="card" style="margin-bottom:1.5rem;">
+  <div class="card-header"><span class="card-title">⏳ Demandes en cours</span></div>
+  {% for m in pending_requests %}
+  <div class="event-row">
+    <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,{{ m.club.color }});display:flex;align-items:center;justify-content:center;font-size:16px;">{{ m.club.emoji }}</div>
+    <div class="event-info"><div class="event-title">{{ m.club.name }}</div><div class="event-sub">{{ m.get_club_role_display }} · Envoyée {{ m.requested_at|timesince }}</div></div>
+    <span class="badge badge-amber">⏳ En attente</span>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if can_join_more %}
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">🔍 Clubs disponibles</span>
+    <span style="font-size:.8rem;color:var(--text3);">{{ my_memberships|length }}/{{ max_clubs }} clubs rejoints</span>
+  </div>
+  <div class="card-body">
+    <div class="grid-2">
+      {% for club in available_clubs %}
+      <div class="club-card">
+        <div class="club-card-banner" style="background:linear-gradient(135deg,{{ club.color }});">
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.5rem;opacity:.3;">{{ club.emoji }}</div>
+        </div>
+        <div class="club-card-body">
+          <div class="club-name">{{ club.name }}</div>
+          <div class="club-desc">{{ club.description|truncatechars:70 }}</div>
+          <div class="club-meta">
+            <div class="club-members">👥 {{ club.active_members_count }}</div>
+            <span class="badge badge-gray">{{ club.get_category_display }}</span>
+          </div>
+          <form method="post" action="{% url 'join_club' club.pk %}" style="margin-top:.75rem;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;">➕ Rejoindre</button>
+          </form>
+        </div>
+      </div>
+      {% empty %}
+      <p style="color:var(--text3);font-size:.88rem;grid-column:1/-1;">Aucun club disponible pour le moment.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% else %}
+<div style="background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);border-radius:var(--radius);padding:1.5rem;text-align:center;">
+  <div style="font-size:1.5rem;margin-bottom:.5rem;">🎉</div>
+  <div style="font-weight:600;margin-bottom:.25rem;">Vous avez atteint la limite de {{ max_clubs }} clubs</div>
+  <div style="font-size:.85rem;color:var(--text3);">Quittez un club pour en rejoindre un autre.</div>
+</div>
+{% endif %}
+{% endblock %}

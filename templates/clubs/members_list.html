@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Membres — ClubManager{% endblock %}
+{% block page_title %}Membres{% endblock %}
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+  <div>
+    <h2 style="font-family:var(--font-head);font-weight:800;font-size:1.4rem;">Membres</h2>
+    <p style="color:var(--text3);font-size:.85rem;margin-top:.25rem;">{{ all_members|length }} membres actifs</p>
+  </div>
+</div>
+
+{% if pending_list %}
+<div class="card" style="margin-bottom:1.5rem;">
+  <div class="card-header">
+    <span class="card-title">⏳ Demandes en attente</span>
+    <span class="badge badge-amber">{{ pending_list|length }} nouvelles</span>
+  </div>
+  {% for m in pending_list %}
+  <div class="member-row">
+    <div class="member-av" style="background:linear-gradient(135deg,var(--accent),var(--purple));">{{ m.user.initials }}</div>
+    <div class="member-info">
+      <div class="member-name">{{ m.user.full_name }}</div>
+      <div class="member-email">{{ m.user.email }} · {{ m.club.name }}{% if m.proposed_by %} · via {{ m.proposed_by.full_name }}{% endif %}</div>
+    </div>
+    <div class="member-actions">
+      <form method="post" action="{% url 'approve_membership' m.pk %}" style="display:inline;">{% csrf_token %}
+        <button type="submit" class="btn btn-success btn-sm">✓ Accepter</button>
+      </form>
+      <form method="post" action="{% url 'reject_membership' m.pk %}" style="display:inline;">{% csrf_token %}
+        <button type="submit" class="btn btn-danger btn-sm">✕ Refuser</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">👥 Tous les membres</span>
+    <form method="get"><input type="text" name="q" placeholder="Rechercher…" value="{{ q }}" style="width:200px;font-size:.82rem;"></form>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Membre</th><th>Rôle</th><th>Club</th><th>Statut</th><th>Inscrit le</th></tr></thead>
+      <tbody>
+        {% for m in all_members %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:.75rem;">
+              <div class="member-av" style="background:linear-gradient(135deg,var(--accent),var(--purple));width:32px;height:32px;font-size:11px;">{{ m.user.initials }}</div>
+              <div><div style="font-weight:500;">{{ m.user.full_name }}</div><div style="font-size:.75rem;color:var(--text3);">{{ m.user.email }}</div></div>
+            </div>
+          </td>
+          <td><span class="badge {% if m.club_role == 'manager' %}badge-blue{% elif m.club_role == 'club_admin' %}badge-rose{% else %}badge-gray{% endif %}">{{ m.get_club_role_display }}</span></td>
+          <td style="color:var(--text2);">{{ m.club.name }}</td>
+          <td><span class="badge badge-green">Actif</span></td>
+          <td style="color:var(--text3);font-size:.82rem;">{{ m.user.date_joined|date:"d/m/Y" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" style="text-align:center;color:var(--text3);padding:2rem;">Aucun membre trouvé.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

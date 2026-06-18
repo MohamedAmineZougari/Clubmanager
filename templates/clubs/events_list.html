@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Événements — ClubManager{% endblock %}
+{% block page_title %}Événements{% endblock %}
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+  <div>
+    <h2 style="font-family:var(--font-head);font-weight:800;font-size:1.4rem;">Événements</h2>
+    <p style="color:var(--text3);font-size:.85rem;margin-top:.25rem;">{{ events|length }} événements</p>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header" style="flex-wrap:wrap;gap:.75rem;">
+    <div class="tabs">
+      <a href="?tab=upcoming" class="tab {% if tab == 'upcoming' %}active{% endif %}">À venir</a>
+      <a href="?tab=past"     class="tab {% if tab == 'past' %}active{% endif %}">Passés</a>
+    </div>
+  </div>
+  {% for ev in events %}
+  <div class="event-row">
+    <div class="event-date-box">
+      <div class="event-day">{{ ev.start_date|date:"d" }}</div>
+      <div class="event-month">{{ ev.start_date|date:"M" }}</div>
+    </div>
+    <div class="event-info">
+      <div class="event-title">{{ ev.title }}</div>
+      <div class="event-sub">
+        {% if ev.location %}<span>📍 {{ ev.location }}</span>{% endif %}
+        <span>🕐 {{ ev.start_date|date:"H:i" }}</span>
+      </div>
+      {% if ev.capacity %}
+      <div style="margin-top:.4rem;display:flex;align-items:center;gap:.5rem;">
+        <div class="progress" style="flex:1;max-width:120px;"><div class="progress-bar" style="width:{{ ev.fill_pct }}%;background:var(--accent);"></div></div>
+        <span style="font-size:.72rem;color:var(--text3);">{{ ev.registrations }}/{{ ev.capacity }}</span>
+      </div>
+      {% endif %}
+    </div>
+    <div class="event-actions">
+      <span class="badge badge-blue">{{ ev.club.emoji }} {{ ev.club.name }}</span>
+    </div>
+  </div>
+  {% empty %}
+  <div class="empty-state"><div class="empty-icon">📅</div><div class="empty-title">Aucun événement</div><div class="empty-desc">Aucun événement dans cette catégorie.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Paramètres — ClubManager{% endblock %}
+{% block page_title %}Paramètres{% endblock %}
+{% block content %}
+<div style="max-width:700px;">
+  <div style="margin-bottom:1.5rem;">
+    <h2 style="font-family:var(--font-head);font-weight:800;font-size:1.4rem;">Paramètres</h2>
+    <p style="color:var(--text3);font-size:.85rem;margin-top:.25rem;">Gérez votre compte et vos préférences</p>
+  </div>
+
+  <!-- Profil -->
+  <div class="card" style="margin-bottom:1.25rem;">
+    <div class="card-header"><span class="card-title">👤 Profil public</span></div>
+    <div class="card-body">
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;">
+        <div class="profile-avatar-lg" style="width:60px;height:60px;font-size:1.1rem;">{{ user.initials }}</div>
+        <div><div style="font-size:.85rem;color:var(--text3);">Avatar basé sur vos initiales</div></div>
+      </div>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Prénom</label>
+            <input type="text" name="first_name" value="{{ profile_form.first_name.value|default:user.first_name }}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nom</label>
+            <input type="text" name="last_name" value="{{ profile_form.last_name.value|default:user.last_name }}">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" name="email" value="{{ profile_form.email.value|default:user.email }}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Téléphone</label>
+          <input type="tel" name="phone" value="{{ profile_form.phone.value|default:user.phone }}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bio</label>
+          <textarea name="bio" rows="3">{{ profile_form.bio.value|default:user.bio }}</textarea>
+        </div>
+        <button type="submit" name="save_profile" class="btn btn-primary">✓ Enregistrer</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sécurité -->
+  <div class="card" style="margin-bottom:1.25rem;">
+    <div class="card-header"><span class="card-title">🔒 Sécurité</span></div>
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+          <label class="form-label">Mot de passe actuel</label>
+          <input type="password" name="old_password" placeholder="••••••••">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Nouveau mot de passe</label>
+            <input type="password" name="new_password1" placeholder="••••••••">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirmer</label>
+            <input type="password" name="new_password2" placeholder="••••••••">
+          </div>
+        </div>
+        {% if pwd_form.non_field_errors %}<div style="color:var(--rose);font-size:.82rem;margin-bottom:.75rem;">{{ pwd_form.non_field_errors.0 }}</div>{% endif %}
+        <button type="submit" name="change_password" class="btn btn-outline">🔒 Modifier</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Zone danger -->
+  <div class="card">
+    <div class="card-header"><span class="card-title">⚠️ Zone dangereuse</span></div>
+    <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-weight:500;margin-bottom:.25rem;">Supprimer mon compte</div>
+        <div style="font-size:.8rem;color:var(--text3);">Cette action est irréversible.</div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="alert('Fonctionnalité désactivée en démo.')">🗑️ Supprimer</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

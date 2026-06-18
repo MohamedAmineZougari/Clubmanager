@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} un club — ClubManager{% endblock %}
+{% block page_title %}{{ action }} un club{% endblock %}
+{% block content %}
+<div style="max-width:700px;">
+  <div style="margin-bottom:1.5rem;">
+    <h2 style="font-family:var(--font-head);font-weight:800;font-size:1.4rem;">{{ action }} un club</h2>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-group">
+          <label class="form-label">Nom du club *</label>
+          <input type="text" name="name" value="{{ form.name.value|default:'' }}" placeholder="Nom du club" required>
+          {% if form.name.errors %}<div style="color:var(--rose);font-size:.78rem;">{{ form.name.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description *</label>
+          <textarea name="description" rows="4" placeholder="Décrivez votre club, ses objectifs, ses activités…" id="form-club-desc">{{ form.description.value|default:'' }}</textarea>
+          <div class="form-hint">Soyez précis pour attirer les bons membres.</div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Catégorie</label>
+            <select name="category">
+              {% for val, label in form.fields.category.choices %}
+              <option value="{{ val }}" {% if form.category.value == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Emoji</label>
+            <input type="text" name="emoji" value="{{ form.emoji.value|default:'🏟️' }}" placeholder="🏟️">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Couleur (gradient CSS ex: #3b82f6,#8b5cf6)</label>
+          <input type="text" name="color" value="{{ form.color.value|default:'#3b82f6,#8b5cf6' }}" placeholder="#3b82f6,#8b5cf6">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Logo du club</label>
+          <div style="border:2px dashed var(--border2);border-radius:var(--radius-sm);padding:2rem;text-align:center;">
+            <div style="font-size:2rem;margin-bottom:.5rem;">📸</div>
+            <input type="file" name="logo" accept="image/*" style="margin:0 auto;display:block;width:auto;">
+            <div style="font-size:.75rem;color:var(--text3);margin-top:.5rem;">PNG, JPG jusqu'à 5MB</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;">
+            <input type="checkbox" name="is_active" {% if form.is_active.value %}checked{% endif %} style="width:auto;">
+            <span class="form-label" style="margin:0;">Club actif</span>
+          </label>
+        </div>
+        <div style="display:flex;gap:.75rem;justify-content:flex-end;margin-top:.5rem;">
+          <a href="{% url 'clubs_list' %}" class="btn btn-outline">Annuler</a>
+          <button type="submit" class="btn btn-primary">✓ {{ action }} le club</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
